@@ -1,0 +1,93 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.3.1 Safari/605.1.15" version="29.6.1">
+  <diagram name="Контекст: Передача ставок в кол-центр" id="task4-context">
+    <mxGraphModel dx="2412" dy="707" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontStyle=1;fontSize=16;" value="Контекстная диаграмма (C4): Передача ставок в кол-центр" vertex="1">
+          <mxGeometry height="30" width="500" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="customer" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Клиент" vertex="1">
+          <mxGeometry height="70" width="40" x="80" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="cc_employee" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Сотрудник кол-центра банка" vertex="1">
+          <mxGeometry height="70" width="40" x="80" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="partner_cc_employee" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Сотрудник партнёрского кол-центра" vertex="1">
+          <mxGeometry height="70" width="40" x="80" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="back_office" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Сотрудник бэк-офиса депозитов" vertex="1">
+          <mxGeometry height="70" width="40" x="80" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="bank_boundary" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;dashed=1;fontStyle=1;" value="Банк «Стандарт»" vertex="1">
+          <mxGeometry height="320" width="380" x="280" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="deposit_rates" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Сервис ставок по депозитам&#xa;(Хранит и отдаёт ставки; файл для партнёра)" vertex="1">
+          <mxGeometry height="60" width="300" x="320" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="deposit_app" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Deposit Application System&#xa;(Приём заявок на депозит, интеграция с АБС)" vertex="1">
+          <mxGeometry height="60" width="300" x="320" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="cc_system" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;" value="Система кол-центра банка&#xa;(Платформа подрядчика)" vertex="1">
+          <mxGeometry height="60" width="220" x="780" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="partner_cc_system" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;" value="Система партнёрского кол-центра&#xa;(Внешняя система)" vertex="1">
+          <mxGeometry height="60" width="220" x="780" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="abs" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;" value="АБС&#xa;(Учёт операций, источник ставок)" vertex="1">
+          <mxGeometry height="50" width="200" x="320" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="cc_system" value="Работает в системе">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="160" y="130" />
+              <mxPoint x="890" y="130" />
+            </Array>
+            <mxPoint x="160" y="295" as="sourcePoint" />
+            <mxPoint x="780" y="270" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="partner_cc_employee" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" target="partner_cc_system" value="Работает в системе">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="100" y="530" />
+              <mxPoint x="450" y="530" />
+              <mxPoint x="450" y="540" />
+              <mxPoint x="890" y="540" />
+            </Array>
+            <mxPoint x="110" y="515.05" as="sourcePoint" />
+            <mxPoint x="790" y="490.05" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;" value="Звонок, вопрос по ставкам">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="120" y="155" as="sourcePoint" />
+            <mxPoint x="120" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;" value="REST API: запрос ставок">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="620" y="250" as="sourcePoint" />
+            <mxPoint x="780" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;" value="Файл по SFTP (по расписанию)">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="620" y="280" as="sourcePoint" />
+            <mxPoint x="780" y="390" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;" value="Ведение/загрузка ставок">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="230" y="575" />
+              <mxPoint x="230" y="250" />
+            </Array>
+            <mxPoint x="160" y="575" as="sourcePoint" />
+            <mxPoint x="320" y="250" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
