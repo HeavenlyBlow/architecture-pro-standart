@@ -1,0 +1,66 @@
+@startuml Task3_Container_Deposit_MVP
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Диаграмма контейнеров (C4): MVP открытия депозитов\n
+
+Person(customer, "Клиент", "")
+Person(cc_employee, "Оператор кол-центра", "")
+Person(bo_employee, "Бэк-офис", "")
+
+System_Boundary(channels, "Онлайн-каналы") {
+    Container(website, "Сайт", "PHP, React", "Публичный каталог депозитов и ставок, форма заявки")
+    Container_Boundary(ib, "Интернет-банк") {
+        Container(ib_ui, "Веб-UI интернет-банка", "ASP.NET MVC", "Страницы депозитов, персональные ставки, подача заявки")
+        Container(ib_app, "Серверное приложение ИБ", "ASP.NET MVC / .NET", "Сессии, бизнес-правила канала, вызовы к API заявок")
+    }
+}
+
+Container_Boundary(edge, "Периметр публикации API") {
+    Container(nginx, "Reverse proxy", "Nginx", "TLS, маршрутизация к Deposit Application API")
+}
+
+System_Boundary(deposit_system, "Deposit Application System") {
+    Container(deposit_api, "Deposit Application API", "REST / gRPC", "Каталог/ставки, приём заявок, статусы, вызов СМС")
+    ContainerDb(deposit_db, "БД заявок и ставок (MVP)", "MS SQL / Oracle", "Заявки, статусы, публичные и персональные ставки")
+}
+
+System_Boundary(abs_boundary, "АБС") {
+    Container(abs_client, "Клиентское приложение АБС", "Delphi", "Рабочие места фронт/бэк-офиса")
+    Container(abs_layer, "Прикладной слой и PL/SQL", "Oracle PL/SQL", "Учёт, согласование условий депозита, открытие продукта")
+    ContainerDb(abs_db, "БД АБС", "Oracle", "Учётные данные, договоры")
+}
+
+Container_Ext(cc_system, "Система кол-центра", "Java, Spring Boot, React", "Заявки от клиентов сайта, сценарии обзвона")
+Container_Ext(sms_gw, "СМС-шлюз", "Интеграция с оператором", "Код подтверждения, уведомления")
+
+' Клиенты
+Rel(customer, website, "HTTPS")
+Rel(customer, ib_ui, "HTTPS")
+
+' Сайт и ИБ к API (сайт может ходить напрямую или через тот же периметр — по политике банка)
+Rel(website, nginx, "REST/HTTPS — каталог, заявка")
+Rel(ib_app, nginx, "REST/gRPC — каталог, персональные ставки, заявка")
+Rel(ib_ui, ib_app, "Внутренний вызов")
+
+Rel(nginx, deposit_api, "Проксирование к API")
+
+Rel(deposit_api, deposit_db, "SQL")
+Rel(deposit_api, abs_layer, "Интеграция: заявка, статусы, открытие депозита\n(не прямой онлайн-поток от ИБ к БД АБС)")
+Rel(deposit_api, sms_gw, "Отправка СМС")
+Rel(deposit_api, cc_system, "Заявки для оператора")
+
+Rel(cc_employee, cc_system, "UI кол-центра")
+Rel(cc_system, deposit_api, "Подтверждённые данные заявки")
+
+Rel(bo_employee, abs_client, "Работа в АБС")
+Rel(abs_client, abs_layer, "Протокол клиента АБС")
+Rel(abs_layer, abs_db, "SQL / PL-SQL")
+
+note bottom of deposit_api
+  Покрытие use case MVP:
+  UC3 — каталог: website / ib_* -> nginx -> deposit_api -> deposit_db
+  UC1 — заявка ИБ: ib_* -> deposit_api -> СМС -> АБС
+  UC2 — сайт: website -> deposit_api; кол-центр cc_system
+end note
+
+@enduml

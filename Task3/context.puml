@@ -1,0 +1,45 @@
+@startuml Task3_Context_Deposit_MVP
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title Контекстная диаграмма (C4): MVP открытия депозитов онлайн\n
+
+Person(customer, "Клиент", "Сайт и интернет-банк")
+Person(cc_employee, "Сотрудник кол-центра", "Обработка заявок с сайта, консультации")
+Person(bo_employee, "Сотрудник бэк-офиса", "Проверка и подтверждение условий в АБС")
+
+System_Boundary(bank, "Банк «Стандарт»") {
+    System(deposit_app, "Deposit Application System", "Каталог депозитов и ставок, приём заявок, статусы, интеграция с АБС и СМС")
+}
+
+System_Ext(website, "Сайт", "PHP, React — маркетинг, форма заявки")
+System_Ext(internet_bank, "Интернет-банк", "ASP.NET MVC — каталог, персональные ставки, заявка")
+System_Ext(cc_system, "Система кол-центра", "Платформа подрядчика")
+System_Ext(abs, "АБС", "Учёт, подтверждение условий, открытие депозита")
+System_Ext(sms, "СМС-шлюз", "Доставка кодов и уведомлений")
+
+Rel(customer, website, "Просмотр депозитов и ставок, подача заявки")
+Rel(customer, internet_bank, "Просмотр депозитов и ставок, подача заявки")
+
+Rel(website, deposit_app, "Актуальные ставки и каталог; приём заявки (MVP)")
+Rel(internet_bank, deposit_app, "Актуальные и персональные ставки; приём заявки")
+
+Rel(website, cc_system, "Передача обращения/заявки для обзвона (как в as-is)")
+
+Rel(cc_employee, cc_system, "Обработка пользовательских заявок")
+Rel(cc_system, deposit_app, "Передача подтверждённой/доработанной заявки")
+
+Rel(bo_employee, deposit_app, "Проверка и согласование (при необходимости)")
+Rel(bo_employee, abs, "Подтверждение условий, учёт в АБС")
+
+Rel(deposit_app, abs, "Передача данных заявки, открытие депозита, статусы")
+Rel(deposit_app, sms, "Инициация СМС: код, подтверждение ставки, результат")
+Rel(sms, customer, "Доставка СМС")
+
+note right of deposit_app
+  Покрытие MVP use case:
+  UC1 — каталог и заявка через ИБ
+  UC2 — каталог и заявка через сайт + кол-центр
+  UC3 — просмотр списка депозитов со ставками
+end note
+
+@enduml
