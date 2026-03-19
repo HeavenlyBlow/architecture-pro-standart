@@ -1,0 +1,48 @@
+@startuml Task5_Context_Credit_Application_Online
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title Контекстная диаграмма (C4): Заявка на кредит онлайн\n(добавлен явный поток каталога кредитов с сайта)
+
+Person(customer_ib, "Клиент (интернет-банк)", "Каталог, предодобрения, заявка")
+Person(customer_site, "Клиент (сайт)", "Каталог, заявка, при паспортных данных — предварительное решение")
+Person(manager, "Менеджер отделения", "Продолжение заявки, выдача")
+
+System_Boundary(bank, "Банк «Стандарт»") {
+    System(credit_app, "Credit Application System", "Каталог для каналов, предодобрения, приём заявок, СМС, batch в АБС")
+}
+
+System_Ext(website, "Сайт", "PHP, React — публичный каталог и форма")
+System_Ext(internet_bank, "Интернет-банк", "ASP.NET MVC")
+System_Ext(abs, "АБС", "Учёт заявок; обмен с конвейером — batch раз в сутки")
+System_Ext(credit_conv, "Кредитный конвейер", "Camunda — процесс рассмотрения; хранение условий продуктов")
+System_Ext(scoring, "Система кредитного скоринга", "REST API — расчёт в контексте заявки")
+System_Ext(bki, "Бюро кредитных историй", "REST API")
+System_Ext(sms, "СМС-шлюз", "Код подтверждения, статусы заявки")
+
+Rel(customer_ib, internet_bank, "Работа с кредитами")
+Rel(customer_site, website, "Просмотр кредитов и условий, заявка")
+
+Rel(internet_bank, credit_app, "Каталог, предодобренные предложения, заявка")
+Rel(website, credit_app, "Каталог и условия (из конвейера через CAS), заявка")
+
+Rel(credit_app, credit_conv, "Актуальные условия продуктов для сайта/ИБ (read-only)")
+Rel(credit_app, scoring, "Скоринг по факту заявки (сайт с паспортом; ИБ при необходимости)")
+Rel(scoring, bki, "Данные БКИ при скоринге")
+
+Rel(credit_app, abs, "Передача заявок batch 1 раз в сутки")
+Rel(abs, credit_conv, "Существующий обмен batch 1 раз в сутки")
+Rel(credit_conv, scoring, "Вызов скоринга при обработке заявки в конвейере")
+
+Rel(credit_app, sms, "СМС: код, смена статуса")
+Rel(sms, customer_ib, "Доставка")
+Rel(sms, customer_site, "Доставка")
+
+Rel(manager, abs, "Отделение: продолжение заявки")
+
+note right of credit_app
+  Предодобренные предложения формируются в Credit Application System
+  (модуль предодобрений), на основе уже выполненных расчётов
+  и данных учёта — не как массовый фоновый скоринг.
+end note
+
+@enduml

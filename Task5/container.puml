@@ -1,0 +1,73 @@
+@startuml Task5_Container_Credit_Application_Online
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Диаграмма контейнеров (C4): Заявка на кредит онлайн\n(разделение ответственности: CAS / АБС / конвейер; предодобрения вне скоринга)
+
+Person(customer, "Клиент", "")
+
+System_Boundary(online_channels, "Онлайн-каналы") {
+    Container(website_fe, "Сайт (frontend)", "PHP, React.js", "Просмотр списка кредитов, форма заявки")
+    Container(ib_fe, "Интернет-банк (UI)", "ASP.NET MVC", "Каталог, предодобренные предложения, заявка")
+}
+
+System_Boundary(credit_app_system, "Credit Application System") {
+    Container(credit_api, "Credit Application API", "REST / gRPC", "Каталог для каналов, приём заявок, СМС, оркестрация")
+    Container(preapproval, "Модуль предодобренных предложений", "Логика и хранение офферов", "Без массовых вызовов скоринга; источники — прошлые скоринги,\nагрегаты учёта (batch/репликация из АБС)")
+    ContainerDb(credit_db, "Хранилище заявок и предодобрений", "MS SQL / Oracle", "Заявки, статусы, снимки предодобрений")
+    Container(batch_to_abs, "Batch: выгрузка заявок в АБС", "Job", "Раз в сутки — допустимый темп загрузки в АБС")
+}
+
+System_Boundary(abs_block, "АБС") {
+    Container(abs_client, "Клиент АБС (отделение)", "Delphi", "Продолжение заявки, учёт")
+    Container(abs_core, "Прикладной слой / PL-SQL", "Oracle", "Учёт заявок; подготовка данных для конвейера")
+    ContainerDb(abs_db, "БД АБС", "Oracle", "")
+}
+
+System_Boundary(conv_block, "Кредитный конвейер") {
+    Container(credit_conv, "Кредитный конвейер", "Camunda, Java", "Процесс рассмотрения; **источник правды по условиям продуктов** для публичного каталога")
+}
+
+Container(scoring_svc, "Система кредитного скоринга", "Python, Flask, REST", "Расчёт по запросу при заявке и в конвейере;\nне ведёт витрину предодобрений")
+
+Container_Ext(bki, "Бюро кредитных историй", "REST API", "")
+Container_Ext(sms_gw, "СМС-шлюз", "API оператора", "")
+
+Rel(customer, website_fe, "Сайт")
+Rel(customer, ib_fe, "ИБ")
+
+Rel(website_fe, credit_api, "REST: каталог, заявка")
+Rel(ib_fe, credit_api, "REST/gRPC: каталог, предодобрения, заявка")
+
+Rel(credit_api, credit_db, "SQL")
+Rel(credit_api, preapproval, "Чтение предодобрений для клиента ИБ")
+Rel(preapproval, credit_db, "Хранение снимков предодобрений")
+
+Rel(credit_api, credit_conv, "REST read-only: условия продуктов для сайта/ИБ")
+Rel(credit_api, scoring_svc, "REST: скоринг при подаче заявки (сайт с паспортом; ИБ при необходимости)")
+Rel(scoring_svc, bki, "REST")
+
+Rel(credit_api, sms_gw, "СМС")
+
+Rel(batch_to_abs, credit_db, "Чтение новых заявок")
+Rel(batch_to_abs, abs_core, "1×/сутки: загрузка заявок в АБС")
+
+Rel(abs_client, abs_core, "Клиент АБС")
+Rel(abs_core, abs_db, "SQL / PL-SQL")
+
+Rel(abs_core, credit_conv, "1×/сутки: существующий batch в конвейер")
+Rel(credit_conv, scoring_svc, "Скоринг при шагах процесса")
+
+Rel(preapproval, abs_core, "Batch/репликация признаков (планово)")
+
+note right of preapproval
+  Предодобрения не считаются скорингом «для всех в фоне» —
+  только регламентное обновление данных модуля.
+end note
+
+note bottom of batch_to_abs
+  Ответственность: CAS — жизненный цикл заявки до АБС.
+  АБС — учёт и batch-мост в конвейер.
+  Конвейер — процесс после приёма заявки из АБС.
+end note
+
+@enduml
